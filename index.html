@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم فعاليات التحالف ورسائل ديسكورد</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div id="loginScreen" class="auth-wrapper">
+    <div class="card auth-card">
+      <h2>🔐 دخول لوحة التحكم</h2>
+      <p class="muted">أدخل بيانات الإدارة للوصول إلى الأقسام والقنوات والرسائل وقرعة قلب التحالف.</p>
+      <label class="field-label">اسم المستخدم</label>
+      <input id="loginUser" type="text" placeholder="admin" />
+      <label class="field-label">كلمة المرور</label>
+      <input id="loginPass" type="password" placeholder="••••••••" />
+      <button id="loginBtn" class="btn primary full-width">دخول</button>
+    </div>
+  </div>
+
+  <div id="dashboardApp" class="app-shell hidden">
+    <header class="topbar">
+      <div>
+        <h1>⚔️ لوحة تحكم الفعاليات ورسائل ديسكورد</h1>
+        <p class="muted">توقيت التنفيذ المعتمد: GMT+3 • ربط مباشر مع المراسل (cron-job.org) وقاعدة البيانات</p>
+      </div>
+      <div class="actions-row">
+        <button id="saveAllBtn" class="btn success">💾 حفظ كافة التعديلات</button>
+        <button id="logoutBtn" class="btn secondary">خروج</button>
+      </div>
+    </header>
+
+    <nav class="tabs-bar">
+      <button class="tab-btn active" data-tab="sectionsTab">🗂️ الأقسام والبطاقات (8)</button>
+      <button class="tab-btn" data-tab="channelsTab">🔗 قسم ديسكورد والقنوات</button>
+      <button class="tab-btn" data-tab="heartTab">❤️ قلب التحالف والقرعة</button>
+      <button class="tab-btn" data-tab="tasksTab">📋 المهام والرسائل المجدولة</button>
+      <button class="tab-btn" data-tab="settingsTab">⚙️ الإعدادات والمراسل</button>
+    </nav>
+
+    <section id="sectionsTab" class="tab-panel active">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>إدارة الأقسام وتعديل بطاقة الديسكورد</h2>
+            <p class="muted">اختر القسم لتعديل عنوانه ولونه وصورتيه (المربعة الصغيرة والسفلية) في الأعلى مع معاينة فورية تُعمّم على رسائل القسم.</p>
+          </div>
+          <div class="actions-row">
+            <select id="activeSectionSelect"></select>
+            <button id="addSectionBtn" class="btn success">+ إضافة قسم جديد</button>
+          </div>
+        </div>
+        <div id="sectionEditorContainer"></div>
+      </div>
+    </section>
+
+    <section id="channelsTab" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>قسم ديسكورد — إدارة القنوات والـ Webhooks</h2>
+            <p class="muted">أضف قناة جديدة أو عدّل أو احذف، واختر القسم أو الحدث المخصص لتوجيه جميع رسائله تلقائياً إلى القناة.</p>
+          </div>
+          <button id="addChannelBtn" class="btn success">+ إضافة قناة جديدة</button>
+        </div>
+        <div id="channelsContainer"></div>
+      </div>
+    </section>
+
+    <section id="heartTab" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>❤️ قسم قلب التحالف — نظام القرعة</h2>
+            <p class="muted">أضف قائمة الأسماء دفعة واحدة (اسم واحد في كل سطر)، واضبط توقيت التشغيل والتكرار وسحب الفائزين.</p>
+          </div>
+          <div class="actions-row">
+            <button id="drawSaveOnlyBtn" class="btn warning">🎲 سحب عشوائي (حفظ فقط)</button>
+            <button id="drawSendNowBtn" class="btn success">🎲 سحب وإرسال التهنئة الآن</button>
+          </div>
+        </div>
+        <div id="heartContainer"></div>
+      </div>
+    </section>
+
+    <section id="tasksTab" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>المهام والرسائل الأسبوعية ورسائل فخ الغوليون</h2>
+            <p class="muted">جميع الرسائل موزعة على أقسامها ومواعيدها مع إمكانية الإضافة والتعديل والتشغيل والإيقاف والحذف والاختبار.</p>
+          </div>
+          <div class="actions-row">
+            <select id="taskFilterSection">
+              <option value="all">كل الأقسام</option>
+            </select>
+            <button id="addWeeklyTaskBtn" class="btn success">+ إضافة مهمة أسبوعية</button>
+            <button id="addGollionTaskBtn" class="btn primary">+ إضافة رسالة فخ الغوليون</button>
+          </div>
+        </div>
+        <div id="tasksContainer"></div>
+      </div>
+    </section>
+
+    <section id="settingsTab" class="tab-panel">
+      <div class="card">
+        <h2>إعدادات الحساب والجدولة ورابط المراسل (cron-job.org)</h2>
+        <div id="settingsContainer"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
