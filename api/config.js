@@ -1,40 +1,45 @@
 export default async function handler(req, res) {
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !supabaseKey) {
-    return res.status(500).json({ ok: false, error: "Missing Supabase environment variables" });
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+
+  if (!url || !token) {
+    return res.status(500).json({ ok: false, error: "Missing Upstash/KV environment variables" });
   }
 
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json"
+  };
+
   if (req.method === "GET") {
-    const resp = await fetch(`${supabaseUrl}/rest/v1/app_config?id=eq.main&select=data`, {
-      headers: {
-        apikey: supabaseKey,
-        Authorization: `Bearer ${supabaseKey}`
+    try {
+      const resp = await fetch(`${url}/get/valhalla_main_config`, { headers });
+      if (!resp.ok) {
+        return res.status(500).json({ ok: false, error: "Failed to load config" });
       }
-    });
-    if (!resp.ok) {
-      return res.status(500).json({ ok: false, error: "Failed to load config" });
+      const json = await resp.json();
+      const parsed = json?.result ? JSON.parse(json.result) : null;
+      return res.status(200).json({ ok: true, config: parsed });
+    } catch (err) {
+      return res.status(500).json({ ok: false, error: err.message || "Failed to load config" });
     }
-    const rows = await resp.json();
-    return res.status(200).json({ ok: true, config: rows?.[0]?.data || null });
   }
 
   if (req.method === "POST") {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
-    const resp = await fetch(`${supabaseUrl}/rest/v1/app_config?id=eq.main`, {
-      method: "PATCH",
-      headers: {
-        apikey: supabaseKey,
-        Authorization: `Bearer ${supabaseKey}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify({ data: body, updated_at: new Date().toISOString() })
-    });
-    if (!resp.ok) {
-      return res.status(500).json({ ok: false, error: "Failed to save config" });
+    try {
+      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
+      const resp = await fetch(`${url}/set/valhalla_main_config`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(JSON.stringify(body))
+      });
+      if (!resp.ok) {
+        return res.status(500).json({ ok: false, error: "Failed to save config" });
+      }
+      return res.status(200).json({ ok: true });
+    } catch (err) {
+      return res.status(500).json({ ok: false, error: err.message || "Failed to save config" });
     }
-    return res.status(200).json({ ok: true });
   }
 
   return res.status(405).json({ ok: false, error: "Method not allowed" });
